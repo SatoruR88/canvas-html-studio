@@ -1,10 +1,5 @@
-node_modules/
 src-tauri/target/
-src-tauri/gen/schemas/
+src-tauri/gen/
 *.log
-
-.env
-.env.*
-!.env.example
 .DS_Store
 Thumbs.db
