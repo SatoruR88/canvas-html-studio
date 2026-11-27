@@ -1,10 +1,10 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Canvas HTML Studio",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "identifier": "studio.canvas.html",
   "build": {
-    "frontendDist": "../dist"
+    "frontendDist": "../ui"
   },
   "app": {
     "withGlobalTauri": true,
@@ -12,17 +12,15 @@
       {
         "label": "main",
         "title": "Canvas HTML Studio",
-        "width": 1440,
-        "height": 900,
-        "minWidth": 980,
-        "minHeight": 680,
-        "center": true,
-        "resizable": true,
-        "fullscreen": false
+        "width": 1280,
+        "height": 820,
+        "minWidth": 900,
+        "minHeight": 600,
+        "center": true
       }
     ],
     "security": {
-      "csp": "default-src 'self' blob: data:; img-src 'self' blob: data: https:; media-src 'self' blob: data:; font-src 'self' blob: data:; style-src 'self' 'unsafe-inline' blob:; script-src 'self'; frame-src 'self' blob: data:"
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' canvas: http://canvas.localhost; img-src 'self' data: https: canvas: http://canvas.localhost; font-src 'self' data: canvas: http://canvas.localhost; media-src canvas: http://canvas.localhost; connect-src ipc: http://ipc.localhost; frame-src 'self'; object-src 'none'"
     }
   },
   "bundle": {
