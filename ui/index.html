@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Canvas HTML Studio</title>
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="kari-sidebar" id="sidebar" data-kari-sidebar data-open="false" aria-label="メニュー">
+    <div class="kari-sidebar__top">
+      <button type="button" class="kari-sidebar__toggle" data-kari-sidebar-toggle aria-controls="sidebar" aria-expanded="false" aria-label="メニューを開く" title="メニューを開く"><span class="kari-icon kari-icon--menu" aria-hidden="true"></span></button>
+      <span class="kari-sidebar__brand">Canvas HTML Studio</span>
+    </div>
+    <nav class="kari-sidebar__links" aria-label="操作">
+      <button type="button" class="kari-sidebar__link" data-cmd="open" aria-label="フォルダーを開く" title="フォルダーを開く（Ctrl+O）"><span class="kari-icon kari-icon--folder" aria-hidden="true"></span><span class="kari-sidebar__label">フォルダーを開く</span></button>
+      <button type="button" class="kari-sidebar__link" data-cmd="save" data-needs-project aria-label="保存" title="保存（Ctrl+S）"><span class="kari-icon kari-icon--download" aria-hidden="true"></span><span class="kari-sidebar__label">保存</span></button>
+      <button type="button" class="kari-sidebar__link" data-cmd="check" data-needs-project aria-label="参照チェック" title="参照チェック"><span class="kari-icon kari-icon--shield-check" aria-hidden="true"></span><span class="kari-sidebar__label">参照チェック</span></button>
+      <button type="button" class="kari-sidebar__link" data-cmd="code" data-needs-project aria-label="コード" title="コード"><span class="kari-icon kari-icon--terminal" aria-hidden="true"></span><span class="kari-sidebar__label">コード</span></button>
+      <button type="button" class="kari-sidebar__link" data-cmd="markdown" data-needs-project aria-label="Markdownを変換" title="Markdownを変換"><span class="kari-icon kari-icon--file-text" aria-hidden="true"></span><span class="kari-sidebar__label">Markdownを変換</span></button>
+      <button type="button" class="kari-sidebar__link" data-cmd="backups" data-needs-project aria-label="バックアップ" title="バックアップ"><span class="kari-icon kari-icon--database" aria-hidden="true"></span><span class="kari-sidebar__label">バックアップ</span></button>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="bar">
+      <strong class="bar__name" id="projectName">Canvas HTML Studio</strong>
+      <select class="kari-input bar__pages" id="pageSelect" aria-label="ページ" hidden></select>
+      <span class="kari-status" id="status" hidden>
+        <span class="kari-status__dot" aria-hidden="true"></span>
+        <span class="kari-status__copy"><span class="kari-status__label" id="statusLabel"></span><span class="kari-status__detail" id="statusDetail"></span></span>
+      </span>
+      <div class="bar__tools" data-needs-project>
+        <button type="button" class="icon-button" id="undoBtn" aria-label="元に戻す" title="元に戻す（Ctrl+Z）" disabled><span class="kari-icon kari-icon--undo" aria-hidden="true"></span></button>
+        <button type="button" class="icon-button" id="redoBtn" aria-label="やり直す" title="やり直す（Ctrl+Y）" disabled><span class="kari-icon kari-icon--redo" aria-hidden="true"></span></button>
+        <button type="button" class="icon-button" id="deviceBtn" aria-pressed="false" aria-label="スマホ幅で表示" title="スマホ幅で表示"><span class="kari-icon kari-icon--smartphone" aria-hidden="true"></span></button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <main class="stage">
+        <div class="canvas" id="canvas" hidden>
+          <iframe id="frame" title="編集中のページ" sandbox="allow-same-origin"></iframe>
+          <div class="selection" id="selection" hidden><span class="selection__label" id="selectionLabel"></span></div>
+        </div>
+        <section class="start" id="start">
+          <h1>Webサイトのフォルダーを開く</h1>
+          <p id="startNote">HTML・CSS・Markdown を含むフォルダーを選ぶと、ページを直接編集して元のフォルダーへ保存できます。</p>
+          <div><button type="button" class="kari-action-primary" data-cmd="open"><span class="kari-icon kari-icon--folder" aria-hidden="true"></span>フォルダーを開く</button></div>
+          <section class="kari-group" id="recentGroup" hidden>
+            <h2 class="kari-group__heading">最近のフォルダー <span class="kari-group__count" id="recentCount"></span></h2>
+            <ul class="kari-list" id="recentList"></ul>
+          </section>
+        </section>
+      </main>
+
+      <aside class="inspector" id="inspector" aria-label="プロパティ" hidden>
+        <div class="inspector__insert">
+          <span>追加</span>
+          <button type="button" class="kari-action-secondary" data-insert="h2">見出し</button>
+          <button type="button" class="kari-action-secondary" data-insert="p">段落</button>
+          <button type="button" class="kari-action-secondary" data-insert="img">画像</button>
+        </div>
+        <p class="inspector__empty" id="inspectorEmpty">要素をクリックで選択、ダブルクリックで文字を編集します。</p>
+
+        <div id="inspectorForm" hidden>
+          <section class="group">
+            <h2 class="group__heading">要素 <span class="group__count" id="selectedTag"></span></h2>
+            <div class="group__body">
+              <div class="tool-row">
+                <button type="button" class="icon-button" data-op="parent" aria-label="親要素を選択" title="親要素を選択（Alt+↑）"><span class="kari-icon kari-icon--parent" aria-hidden="true"></span></button>
+                <button type="button" class="icon-button" data-op="up" aria-label="前へ移動" title="前へ移動"><span class="kari-icon kari-icon--arrow-up" aria-hidden="true"></span></button>
+                <button type="button" class="icon-button" data-op="down" aria-label="後ろへ移動" title="後ろへ移動"><span class="kari-icon kari-icon--arrow-down" aria-hidden="true"></span></button>
+                <button type="button" class="icon-button" data-op="duplicate" aria-label="複製" title="複製（Ctrl+D）"><span class="kari-icon kari-icon--copy" aria-hidden="true"></span></button>
+                <button type="button" class="icon-button" data-op="remove" aria-label="削除" title="削除（Delete）"><span class="kari-icon kari-icon--trash" aria-hidden="true"></span></button>
+                <button type="button" class="kari-action-secondary" data-op="edit" data-only="text">文字を編集</button>
+              </div>
+              <label class="field" data-only="heading"><span>見出しレベル</span>
+                <select class="kari-input" id="headingLevel"><option value="h1">H1</option><option value="h2">H2</option><option value="h3">H3</option><option value="h4">H4</option><option value="h5">H5</option><option value="h6">H6</option></select>
+              </label>
+              <label class="field" data-only="link"><span>リンク先</span><input class="kari-input" data-attr="href" spellcheck="false" autocomplete="off"></label>
+              <div class="field" data-only="image"><label for="imageSrc">画像</label>
+                <div class="field__row"><input class="kari-input" id="imageSrc" data-attr="src" spellcheck="false" autocomplete="off"><button type="button" class="kari-action-primary" id="pickImage">選ぶ</button></div>
+              </div>
+              <label class="field" data-only="image"><span>代替テキスト</span><input class="kari-input" data-attr="alt" autocomplete="off"></label>
+            </div>
+          </section>
+
+          <section class="group" data-only="text">
+            <h2 class="group__heading">文字</h2>
+            <div class="group__body grid">
+              <label class="field"><span>サイズ px</span><input class="kari-input" type="number" min="1" data-css="font-size" data-unit="px"></label>
+              <label class="field"><span>太さ</span><select class="kari-input" data-css="font-weight"><option value="">—</option><option value="300">300</option><option value="400">400 標準</option><option value="500">500</option><option value="600">600</option><option value="700">700 太字</option><option value="800">800</option></select></label>
+              <label class="field"><span>行間 倍</span><input class="kari-input" type="number" min="0" step="0.05" data-css="line-height"></label>
+              <label class="field"><span>字間 px</span><input class="kari-input" type="number" step="0.1" data-css="letter-spacing" data-unit="px"></label>
+              <label class="field"><span>配置</span><select class="kari-input" data-css="text-align"><option value="">—</option><option value="left">左</option><option value="center">中央</option><option value="right">右</option><option value="justify">両端</option></select></label>
+              <label class="field"><span>色</span><input class="kari-input color" type="color" data-css="color"></label>
+            </div>
+          </section>
+
+          <section class="group">
+            <h2 class="group__heading">余白 px</h2>
+            <div class="group__body">
+              <div class="quad"><span>外側</span>
+                <input class="kari-input" type="number" data-css="margin-top" data-unit="px" aria-label="外側 上" title="上">
+                <input class="kari-input" type="number" data-css="margin-right" data-unit="px" aria-label="外側 右" title="右">
+                <input class="kari-input" type="number" data-css="margin-bottom" data-unit="px" aria-label="外側 下" title="下">
+                <input class="kari-input" type="number" data-css="margin-left" data-unit="px" aria-label="外側 左" title="左">
+              </div>
+              <div class="quad"><span>内側</span>
+                <input class="kari-input" type="number" min="0" data-css="padding-top" data-unit="px" aria-label="内側 上" title="上">
+                <input class="kari-input" type="number" min="0" data-css="padding-right" data-unit="px" aria-label="内側 右" title="右">
+                <input class="kari-input" type="number" min="0" data-css="padding-bottom" data-unit="px" aria-label="内側 下" title="下">
+                <input class="kari-input" type="number" min="0" data-css="padding-left" data-unit="px" aria-label="内側 左" title="左">
+              </div>
+              <p class="hint">上・右・下・左の順</p>
+            </div>
+          </section>
+
+          <section class="group">
+            <h2 class="group__heading">レイアウト</h2>
+            <div class="group__body grid">
+              <label class="field"><span>表示</span><select class="kari-input" data-css="display"><option value="">—</option><option value="block">block</option><option value="flex">flex</option><option value="grid">grid</option><option value="inline-block">inline-block</option><option value="inline">inline</option><option value="none">非表示</option></select></label>
+              <label class="field"><span>間隔 px</span><input class="kari-input" type="number" min="0" data-css="gap" data-unit="px"></label>
+              <label class="field"><span>方向</span><select class="kari-input" data-css="flex-direction"><option value="">—</option><option value="row">横</option><option value="column">縦</option></select></label>
+              <label class="field"><span>折り返し</span><select class="kari-input" data-css="flex-wrap"><option value="">—</option><option value="nowrap">なし</option><option value="wrap">あり</option></select></label>
+              <label class="field"><span>主軸</span><select class="kari-input" data-css="justify-content"><option value="">—</option><option value="flex-start">先頭</option><option value="center">中央</option><option value="flex-end">末尾</option><option value="space-between">両端</option></select></label>
+              <label class="field"><span>交差軸</span><select class="kari-input" data-css="align-items"><option value="">—</option><option value="stretch">伸ばす</option><option value="flex-start">先頭</option><option value="center">中央</option><option value="flex-end">末尾</option></select></label>
+              <label class="field"><span>幅 px</span><input class="kari-input" type="number" min="0" data-css="width" data-unit="px"></label>
+              <label class="field"><span>高さ px</span><input class="kari-input" type="number" min="0" data-css="height" data-unit="px"></label>
+            </div>
+          </section>
+
+          <section class="group">
+            <h2 class="group__heading">外観</h2>
+            <div class="group__body grid">
+              <label class="field"><span>背景</span><input class="kari-input color" type="color" data-css="background-color"></label>
+              <label class="field"><span>角丸 px</span><input class="kari-input" type="number" min="0" data-css="border-radius" data-unit="px"></label>
+              <label class="field"><span>枠線</span><select class="kari-input" data-css="border-style"><option value="">—</option><option value="none">なし</option><option value="solid">実線</option><option value="dashed">破線</option><option value="dotted">点線</option></select></label>
+              <label class="field"><span>枠線 px</span><input class="kari-input" type="number" min="0" data-css="border-width" data-unit="px"></label>
+              <label class="field"><span>枠線の色</span><input class="kari-input color" type="color" data-css="border-color"></label>
+            </div>
+          </section>
+
+          <section class="group" data-only="image">
+            <h2 class="group__heading">画像の表示</h2>
+            <div class="group__body grid">
+              <label class="field"><span>枠への合わせ方</span><select class="kari-input" data-css="object-fit"><option value="">—</option><option value="fill">伸縮</option><option value="contain">全体を収める</option><option value="cover">トリミング</option><option value="scale-down">縮小のみ</option></select></label>
+              <label class="field"><span>基準位置</span><select class="kari-input" data-css="object-position"><option value="">—</option><option value="50% 50%">中央</option><option value="50% 0%">上</option><option value="50% 100%">下</option><option value="0% 50%">左</option><option value="100% 50%">右</option></select></label>
+            </div>
+          </section>
+
+          <div class="inspector__footer"><button type="button" class="kari-action-secondary" data-op="clear">この要素のスタイル指定を消去</button></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<dialog class="dialog" id="checkDialog" aria-labelledby="checkTitle">
+  <header class="dialog__head"><h2 id="checkTitle">参照チェック</h2><button type="button" class="icon-button" data-close aria-label="閉じる"><span class="kari-icon kari-icon--close" aria-hidden="true"></span></button></header>
+  <p class="dialog__summary" id="checkSummary"></p>
+  <div class="dialog__body kari-grouped-list" id="checkList"></div>
+</dialog>
+
+<dialog class="dialog" id="backupDialog" aria-labelledby="backupTitle">
+  <header class="dialog__head"><h2 id="backupTitle">バックアップ</h2><button type="button" class="icon-button" data-close aria-label="閉じる"><span class="kari-icon kari-icon--close" aria-hidden="true"></span></button></header>
+  <p class="dialog__summary">保存するたびに、上書き前のファイルを <code>.canvas-html-studio/backups</code> に残します（新しい順に10件）。</p>
+  <div class="dialog__body kari-grouped-list" id="backupList"></div>
+</dialog>
+
+<dialog class="dialog dialog--wide" id="codeDialog" aria-labelledby="codeTitle">
+  <header class="dialog__head"><h2 id="codeTitle">コード</h2><select class="kari-input" id="codeTarget" aria-label="編集する内容"></select><button type="button" class="icon-button" data-close aria-label="閉じる"><span class="kari-icon kari-icon--close" aria-hidden="true"></span></button></header>
+  <textarea class="code" id="codeEditor" spellcheck="false" aria-label="コード"></textarea>
+  <footer class="dialog__foot"><span class="hint">反映後も Ctrl+Z で戻せます</span><button type="button" class="kari-action-primary" id="applyCode"><span class="kari-icon kari-icon--check" aria-hidden="true"></span>反映</button></footer>
+</dialog>
+
+<dialog class="dialog" id="imageDialog" aria-labelledby="imageTitle">
+  <header class="dialog__head"><h2 id="imageTitle">画像を選ぶ</h2><button type="button" class="kari-action-primary" id="importImages"><span class="kari-icon kari-icon--upload" aria-hidden="true"></span>ファイルを追加</button><button type="button" class="icon-button" data-close aria-label="閉じる"><span class="kari-icon kari-icon--close" aria-hidden="true"></span></button></header>
+  <p class="dialog__summary">追加したファイルはフォルダー内の <code>assets/</code> にコピーされます。</p>
+  <div class="dialog__body kari-grouped-list" id="imageList"></div>
+</dialog>
+
+<dialog class="dialog" id="markdownDialog" aria-labelledby="markdownTitle">
+  <form method="dialog" id="markdownForm">
+    <header class="dialog__head"><h2 id="markdownTitle">Markdown を HTML に変換</h2></header>
+    <p class="dialog__summary" id="markdownSummary"></p>
+    <div class="dialog__body">
+      <label class="check"><input type="checkbox" id="markdownToc" checked> 見出しから目次を作る</label>
+      <p class="hint">Markdown 内の生の HTML は文字として変換します（スクリプトは実行されません）。</p>
+    </div>
+    <footer class="dialog__foot"><button type="button" class="kari-action-secondary" data-close>キャンセル</button><button type="submit" class="kari-action-primary">変換</button></footer>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
